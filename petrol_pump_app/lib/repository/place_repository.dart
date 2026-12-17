@@ -1,0 +1,26 @@
+import 'package:geolocator/geolocator.dart';
+import 'package:petrol_pump_app/core/api_service.dart';
+
+import '../models/place.dart';
+
+class PlaceRepository {
+  final ApiService _apiService;
+
+  PlaceRepository({ApiService? apiService})
+    : _apiService = apiService ?? ApiService();
+
+  Future<List<Place>> fetchNearbyPetrolPumps(Position position) async {
+    const String apiKey = 'AIzaSyAgb2uqW4lvTA2XAoYEvsDiljZaLJ4fWYU';
+    final url =
+        'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${position.latitude},${position.longitude}&radius=5000&type=petrol_pump&key=$apiKey';
+
+    try {
+      final data = await _apiService.get(url);
+
+      final result = data['results'] as List<dynamic>;
+      return result.map((json) => Place.fromJson(json)).toList();
+    } on Exception catch (e) {
+      throw Exception('Error fatching petrol pumps');
+    }
+  }
+}
