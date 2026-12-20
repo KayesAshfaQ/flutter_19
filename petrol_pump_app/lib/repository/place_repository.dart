@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:petrol_pump_app/core/api_service.dart';
+import 'package:petrol_pump_app/models/place_details.dart';
 
 import '../models/place.dart';
 
@@ -10,9 +11,9 @@ class PlaceRepository {
     : _apiService = apiService ?? ApiService();
 
   Future<List<Place>> fetchNearbyPetrolPumps(Position position) async {
-    const String apiKey = 'AIzaSyAgb2uqW4lvTA2XAoYEvsDiljZaLJ4fWYU';
+    const String apiKey = 'AIzaSyBLAxcdILnWuDn2a2ilspGfWNA64-hZZ-g';
     final url =
-        'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${position.latitude},${position.longitude}&radius=5000&type=petrol_pump&key=$apiKey';
+        'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${position.latitude},${position.longitude}&radius=25000&type=petrol_pump&key=$apiKey';
 
     try {
       final data = await _apiService.get(url);
@@ -21,6 +22,21 @@ class PlaceRepository {
       return result.map((json) => Place.fromJson(json)).toList();
     } on Exception catch (e) {
       throw Exception('Error fatching petrol pumps');
+    }
+  }
+
+  Future<PlaceDetails> fetchPlaceDetails(String placeId) async {
+    const String apiKey = 'AIzaSyBLAxcdILnWuDn2a2ilspGfWNA64-hZZ-g';
+    final url =
+        'https://maps.googleapis.com/maps/api/place/details/json?place_id=$placeId&key=$apiKey';
+
+    try {
+      final data = await _apiService.get(url);
+
+      final result = data['result'] as Map<String, dynamic>;
+      return PlaceDetails.fromJson(result);
+    } on Exception catch (e) {
+      throw Exception('Error fatching petrol pump details');
     }
   }
 }
