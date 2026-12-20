@@ -2,13 +2,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:petrol_pump_app/models/place.dart';
-import 'package:petrol_pump_app/models/place_details.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/home_provider.dart';
 
 class HomePage extends StatelessWidget {
-  const new({super.key});
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {

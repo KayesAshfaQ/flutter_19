@@ -33,7 +33,10 @@ class PlaceRepository {
     try {
       final data = await _apiService.get(url);
 
-      final result = data['result'] as Map<String, dynamic>;
+      final result = data['result'] as Map<String, dynamic>?;
+
+      if (result == null) throw Exception('Place not found');
+
       return PlaceDetails.fromJson(result);
     } on Exception catch (e) {
       throw Exception('Error fatching petrol pump details');

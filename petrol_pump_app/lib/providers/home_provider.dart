@@ -74,9 +74,13 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (placeId.isEmpty) {
+        throw Exception('Place ID is empty');
+      }
+
       _placeDetails = await _placeRepository.fetchPlaceDetails(placeId);
     } on Exception catch (e) {
-      debugPrint('Exception fetchNearbyPetrolPumps: $e');
+      debugPrint('Exception fetchPetrolPumpDetails: $e');
     } finally {
       _isLoadingDetails = false;
       notifyListeners();
