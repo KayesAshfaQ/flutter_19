@@ -84,6 +84,7 @@ class HomePage extends StatelessWidget {
           child: Consumer<HomeProvider>(
             builder: (context, provider, _) {
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
@@ -104,11 +105,15 @@ class HomePage extends StatelessWidget {
                   if (provider.isLoadingDetails) ...[
                     Center(child: const CircularProgressIndicator()),
                   ] else if (provider.placeDetails != null) ...[
-                    Text(provider.placeDetails!.formattedAddress),
-                    Text(provider.placeDetails!.formattedPhoneNumber),
-                    Text(provider.placeDetails!.rating.toString()),
-                    Text(provider.placeDetails!.userRatingsTotal.toString()),
-                    Text(provider.placeDetails!.openNow.toString()),
+                    Text('Address: ${provider.placeDetails!.formattedAddress}'),
+                    Text(
+                      'Phone: ${provider.placeDetails!.formattedPhoneNumber}',
+                    ),
+                    Text(
+                      'Rating: ${provider.placeDetails!.rating} (${provider.placeDetails!.userRatingsTotal})',
+                    ),
+
+                    Text('Open Now: ${provider.placeDetails!.openNow}'),
                   ],
                 ],
               );

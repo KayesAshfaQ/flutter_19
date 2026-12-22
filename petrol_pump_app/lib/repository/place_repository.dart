@@ -13,7 +13,7 @@ class PlaceRepository {
   Future<List<Place>> fetchNearbyPetrolPumps(Position position) async {
     const String apiKey = 'AIzaSyBLAxcdILnWuDn2a2ilspGfWNA64-hZZ-g';
     final url =
-        'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${position.latitude},${position.longitude}&radius=25000&type=petrol_pump&key=$apiKey';
+        'https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${position.latitude},${position.longitude}&radius=10000&type=gas_station&key=$apiKey';
 
     try {
       final data = await _apiService.get(url);

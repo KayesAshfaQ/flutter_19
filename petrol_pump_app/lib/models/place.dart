@@ -14,7 +14,7 @@ class Place {
   factory Place.fromJson(Map<String, dynamic> json) {
     return Place(
       name: json['name'] ?? 'Unknown Place',
-      placeId: json['placeId'] ?? '',
+      placeId: json['place_id'] ?? '',
       lat: json['geometry']?['location']?['lat'],
       lng: json['geometry']?['location']?['lng'],
     );
