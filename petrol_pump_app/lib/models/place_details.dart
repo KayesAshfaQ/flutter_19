@@ -22,7 +22,7 @@ class PlaceDetails {
           "Phone number not available",
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       userRatingsTotal: (json['user_ratings_total'] as num?)?.toInt() ?? 0,
-      openNow: json['opening_hours']['open_now'] as bool? ?? false,
+      openNow: json['opening_hours']?['open_now'] as bool? ?? false,
     );
   }
 }

@@ -53,6 +53,7 @@ class HomePage extends StatelessWidget {
             myLocationEnabled: true,
             myLocationButtonEnabled: false,
             markers: markers,
+            polylines: provider.polylines,
           );
         },
       ),
@@ -96,7 +97,9 @@ class HomePage extends StatelessWidget {
                       ),
                       Spacer(),
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          provider.fetchRoute(LatLng(place.lat, place.lng));
+                        },
                         child: Text('Directions'),
                       ),
                     ],
