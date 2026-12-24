@@ -1,30 +1,76 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:travel_planner_app/core/services/auth_service.dart';
 import 'package:travel_planner_app/main.dart';
 
+import 'feat/auth/provider/auth_provider_test.dart';
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late FakeAuthService fakeAuthService;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUp(() {
+    fakeAuthService = FakeAuthService();
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  tearDown(() async {
+    await fakeAuthService.dispose();
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('unauthenticated launch redirects to AuthScreen', (tester) async {
+    await tester.pumpWidget(TravelPlannerApp(authService: fakeAuthService));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Travel Planner'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+  });
+
+  testWidgets('guest sign-in navigates to HomeScreen and sign-out returns', (
+    tester,
+  ) async {
+    await tester.pumpWidget(TravelPlannerApp(authService: fakeAuthService));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guest Traveler'), findsOneWidget);
+    expect(find.text('Guest Session'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.logout));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+  });
+
+  testWidgets('failed sign-in shows error SnackBar and stays on AuthScreen', (
+    tester,
+  ) async {
+    fakeAuthService.anonymousSignInError = const AuthFailureException(
+      'Unable to sign in right now.',
+    );
+
+    await tester.pumpWidget(TravelPlannerApp(authService: fakeAuthService));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unable to sign in right now.'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('cancelled Google sign-in shows no SnackBar', (tester) async {
+    fakeAuthService.googleSignInError = const AuthCancelledException();
+
+    await tester.pumpWidget(TravelPlannerApp(authService: fakeAuthService));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Continue with Google'), findsOneWidget);
   });
 }
