@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>264503575770-rli3c50h1gg39n496bs62oa7eqe7jqf5.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.264503575770-rli3c50h1gg39n496bs62oa7eqe7jqf5</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAQkyCVvjRj43N9K_SP1a3_QXpt8KNiFV4</string>
+	<key>GCM_SENDER_ID</key>
+	<string>264503575770</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.travelPlannerApp</string>
+	<key>PROJECT_ID</key>
+	<string>travel-planner-19</string>
+	<key>STORAGE_BUCKET</key>
+	<string>travel-planner-19.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:264503575770:ios:61f24e13c2163460b8d1e3</string>
+</dict>
+</plist>
