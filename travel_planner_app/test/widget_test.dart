@@ -73,4 +73,27 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
     expect(find.text('Continue with Google'), findsOneWidget);
   });
+
+  testWidgets('tapping HomeScreen FAB navigates to TripPlannerScreen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(TravelPlannerApp(authService: fakeAuthService));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.travel_explore));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trip Planner'), findsOneWidget);
+    expect(find.text('Where do you want to go?'), findsOneWidget);
+    expect(find.text('When are you travelling?'), findsOneWidget);
+    expect(find.text('Select travel dates'), findsOneWidget);
+    expect(find.text('What is your budget?'), findsOneWidget);
+    expect(find.text('Low'), findsOneWidget);
+    expect(find.text('Moderate'), findsOneWidget);
+    expect(find.text('High'), findsOneWidget);
+    expect(find.text('Generate Itinerary with AI'), findsOneWidget);
+  });
 }

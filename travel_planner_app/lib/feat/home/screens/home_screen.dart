@@ -1,5 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:travel_planner_app/core/route.dart';
 import 'package:travel_planner_app/feat/auth/provider/auth_provider.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -115,8 +117,9 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        child: Icon(Icons.travel_explore),
+        tooltip: 'Plan a trip',
+        onPressed: () => context.push(AppRoutes.tripPlanner),
+        child: const Icon(Icons.travel_explore),
       ),
     );
   }

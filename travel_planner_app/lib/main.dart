@@ -1,9 +1,11 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planner_app/core/route.dart';
+import 'package:travel_planner_app/core/services/ai_service.dart';
 import 'package:travel_planner_app/core/services/auth_service.dart';
 import 'package:travel_planner_app/core/theme/app_theme.dart';
 import 'package:travel_planner_app/feat/auth/provider/auth_provider.dart';
@@ -15,28 +17,22 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await FirebaseAppCheck.instance.activate(
-    // Default provider for Android is the Play Integrity provider. You can use the "AndroidProvider" enum to choose
-    // your preferred provider. Choose from:
-    // 1. Debug provider
-    // 2. Safety Net provider
-    // 3. Play Integrity provider
-    providerAndroid: AndroidPlayIntegrityProvider(),
-    // Default provider for iOS/macOS is the Device Check provider. You can use the "AppleProvider" enum to choose
-    // your preferred provider. Choose from:
-    // 1. Debug provider
-    // 2. Device Check provider
-    // 3. App Attest provider
-    // 4. App Attest provider with fallback to Device Check provider (App Attest provider is only available on iOS 14.0+, macOS 14.0+)
-    providerApple: AppleDeviceCheckProvider(),
+    providerAndroid: kDebugMode
+      ? const AndroidDebugProvider()
+      : const AndroidPlayIntegrityProvider(),
+  providerApple: kDebugMode
+      ? const AppleDebugProvider()
+      : const AppleDeviceCheckProvider(),
   );
 
   runApp(const TravelPlannerApp());
 }
 
 class TravelPlannerApp extends StatefulWidget {
-  const TravelPlannerApp({super.key, this.authService});
+  const TravelPlannerApp({super.key, this.authService, this.aiService});
 
   final AuthService? authService;
+  final AiService? aiService;
 
   @override
   State<TravelPlannerApp> createState() => _TravelPlannerAppState();
@@ -44,6 +40,7 @@ class TravelPlannerApp extends StatefulWidget {
 
 class _TravelPlannerAppState extends State<TravelPlannerApp> {
   late final AuthProvider _authProvider;
+  late final AiService _aiService;
   late final GoRouter _router;
 
   @override
@@ -52,6 +49,7 @@ class _TravelPlannerAppState extends State<TravelPlannerApp> {
     _authProvider = AuthProvider(
       authService: widget.authService ?? FirebaseAuthService(),
     );
+    _aiService = widget.aiService ?? AiService();
     _router = createAppRouter(_authProvider);
   }
 
@@ -64,8 +62,11 @@ class _TravelPlannerAppState extends State<TravelPlannerApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthProvider>.value(
-      value: _authProvider,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>.value(value: _authProvider),
+        Provider<AiService>.value(value: _aiService),
+      ],
       child: MaterialApp.router(
         title: 'Travel Planner',
         theme: AppTheme.light,
