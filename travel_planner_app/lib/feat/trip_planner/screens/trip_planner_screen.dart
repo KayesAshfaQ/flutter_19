@@ -1,13 +1,27 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:travel_planner_app/core/route.dart';
 import 'package:travel_planner_app/core/services/ai_service.dart';
+import 'package:travel_planner_app/core/services/firestore_service.dart';
+import 'package:travel_planner_app/feat/auth/provider/auth_provider.dart';
 import 'package:travel_planner_app/feat/trip_planner/model/trip_plan_request.dart';
 import 'package:travel_planner_app/feat/trip_planner/provider/trip_planner_provider.dart';
+import 'package:travel_planner_app/feat/trip_planner/widgets/itinerary_overview_card.dart';
+import 'package:travel_planner_app/feat/trip_planner/widgets/itinerary_view.dart';
 
 class TripPlannerScreen extends StatelessWidget {
-  const TripPlannerScreen({super.key, this.aiService, this.nowProvider});
+  const TripPlannerScreen({
+    super.key,
+    this.aiService,
+    this.firestoreService,
+    this.userId,
+    this.nowProvider,
+  });
 
   final AiService? aiService;
+  final StoreService? firestoreService;
+  final String? userId;
   final DateTime Function()? nowProvider;
 
   @override
@@ -15,6 +29,8 @@ class TripPlannerScreen extends StatelessWidget {
     return ChangeNotifierProvider<TripPlannerProvider>(
       create: (context) => TripPlannerProvider(
         aiService: aiService ?? context.read<AiService>(),
+        firestoreService: firestoreService ?? context.read<StoreService>(),
+        userId: userId ?? context.read<AuthProvider>().user?.uid,
       ),
       child: _TripPlannerView(nowProvider: nowProvider),
     );
@@ -63,6 +79,20 @@ class _TripPlannerView extends StatelessWidget {
     return '$startLabel – $endLabel ($days days)';
   }
 
+  void _showSaveFailureSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: () => _handleRetrySave(context),
+          ),
+        ),
+      );
+  }
+
   Future<void> _handleGenerate(BuildContext context) async {
     FocusScope.of(context).unfocus();
     final provider = context.read<TripPlannerProvider>();
@@ -76,6 +106,32 @@ class _TripPlannerView extends StatelessWidget {
           ..showSnackBar(SnackBar(content: Text(message)));
         provider.clearError();
       }
+      return;
+    }
+
+    final saveError = provider.saveErrorMessage;
+    if (saveError != null) {
+      _showSaveFailureSnackBar(context, saveError);
+      provider.clearSaveError();
+    }
+  }
+
+  Future<void> _handleRetrySave(BuildContext context) async {
+    final provider = context.read<TripPlannerProvider>();
+    final saved = await provider.retrySaveTripPlan();
+    if (!context.mounted) return;
+
+    if (saved) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Itinerary saved!')));
+      return;
+    }
+
+    final saveError = provider.saveErrorMessage;
+    if (saveError != null) {
+      _showSaveFailureSnackBar(context, saveError);
+      provider.clearSaveError();
     }
   }
 
@@ -85,15 +141,16 @@ class _TripPlannerView extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final formattedRange = _formatDateRange(context, provider);
+    final hasRouter = GoRouter.maybeOf(context) != null;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Trip Planner')),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(maxWidth: 640),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -207,26 +264,18 @@ class _TripPlannerView extends StatelessWidget {
                   ),
                   if (provider.itinerary != null) ...[
                     const SizedBox(height: 24),
-                    Card.outlined(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Your Itinerary',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            SelectableText(
-                              provider.itinerary!.summary,
-                              style: textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
+                    ItineraryView(
+                      tripPlan: provider.itinerary!,
+                      saveStatus: provider.saveStatus,
+                      onRetrySave: provider.saveStatus == TripSaveStatus.failed
+                          ? () => _handleRetrySave(context)
+                          : null,
+                      onOpenDetail: hasRouter
+                          ? () => context.push(
+                              AppRoutes.tripDetail,
+                              extra: provider.itinerary!,
+                            )
+                          : null,
                     ),
                   ],
                 ],
