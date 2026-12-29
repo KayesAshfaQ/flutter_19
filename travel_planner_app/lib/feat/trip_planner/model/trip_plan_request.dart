@@ -10,13 +10,18 @@ enum TripBudget {
   };
 
   String get promptDescription => switch (this) {
-    TripBudget.low =>
-      'Low (budget-friendly: affordable stays or hostels, street food and casual dining, free or low-cost activities)',
-    TripBudget.moderate =>
-      'Moderate (mid-range hotels, local restaurants, balanced mix of paid attractions and free experiences)',
-    TripBudget.high =>
-      'High (luxury stays, fine dining, private or curated premium experiences)',
+    TripBudget.low => 'Low (budget-friendly: affordable stays or hostels, street food and casual dining, free or low-cost activities)',
+    TripBudget.moderate => 'Moderate (mid-range hotels, local restaurants, balanced mix of paid attractions and free experiences)',
+    TripBudget.high => 'High (luxury stays, fine dining, private or curated premium experiences)',
   };
+
+  static TripBudget fromName(String? value) {
+    return switch (value?.toLowerCase().trim()) {
+      "low" => TripBudget.low,
+      "high" => TripBudget.high,
+      "moderate" || _ => TripBudget.moderate,
+    };
+  }
 }
 
 class TripPlanRequest {

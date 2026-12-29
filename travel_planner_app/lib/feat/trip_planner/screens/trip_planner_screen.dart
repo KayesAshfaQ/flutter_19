@@ -221,7 +221,7 @@ class _TripPlannerView extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             SelectableText(
-                              provider.itinerary!,
+                              provider.itinerary!.summary,
                               style: textTheme.bodyMedium,
                             ),
                           ],

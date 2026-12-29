@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:travel_planner_app/core/services/ai_service.dart';
+import 'package:travel_planner_app/feat/trip_planner/model/trip_plan.dart';
 import 'package:travel_planner_app/feat/trip_planner/model/trip_plan_request.dart';
 
 class TripPlannerProvider extends ChangeNotifier {
@@ -17,7 +18,7 @@ class TripPlannerProvider extends ChangeNotifier {
   String? _budgetError;
 
   bool _isLoading = false;
-  String? _itinerary;
+  TripPlan? _itinerary;
   String? _errorMessage;
   bool _disposed = false;
 
@@ -44,7 +45,7 @@ class TripPlannerProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
 
-  String? get itinerary => _itinerary;
+  TripPlan? get itinerary => _itinerary;
 
   String? get errorMessage => _errorMessage;
 
